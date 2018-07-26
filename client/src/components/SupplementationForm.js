@@ -1,4 +1,5 @@
-import React, { Component } from 'react'
+import React, { Component } from 'react';
+import axios from 'axios';
 
 export default class SupplementationForm extends Component {
   constructor(props) {
@@ -24,6 +25,24 @@ export default class SupplementationForm extends Component {
   onSubmit(e) {
     e.preventDefault();
 
+    const newSupplementation = {
+      auth: localStorage.getItem('jwt'),
+      height: this.state.height,
+      weight: this.state.weight,
+      meals: this.state.meals,
+      selectedAim: this.state.selectedAim,
+      selectedAllergies: this.state.selectedAllergies,
+      selectedIllnesses: this.state.selectedIllnesses,
+      selectedAfflictions: this.state.selectedAfflictions,
+    };
+
+    axios
+      .post('/api/users/supplementation', newSupplementation)
+      .then((res) => console.log(res))
+      .catch((err) => {
+        console.log(err.response)
+        this.setState({ errors: err.response.data })
+      })
   }
   addItem(e) {
     if (!this.state[e.target.name].includes(e.target.value)) {
@@ -61,7 +80,7 @@ export default class SupplementationForm extends Component {
                         autoComplete="off"
                         className={errors.weight === undefined ? '' : 'invalid'}
                         placeholder="Waga"
-                        name="lastname"
+                        name="weight"
                         value={this.state.weight}
                         onChange={this.onChange} />
                       <span className="helper-text" data-error={errors.weight}></span>
